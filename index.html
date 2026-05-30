@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="今日の飛距離" />
+<meta name="theme-color" content="#0a1f14" />
+<title>今日の飛距離</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg0:#0a1f14;--bg1:#103526;--card:#f5f2e8;--ink:#16271c;
+  --row-a:#e7efdc;--row-b:#d3e3bf;--line:#c4cdb4;
+  --lime:#bfe14d;--flag:#d7472f;--muted:#6f7a68;--carry:#1f6b46;
+}
+body{
+  font-family:'Zen Kaku Gothic New',sans-serif;min-height:100vh;width:100%;color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 80% -10%,#1c5238 0%,transparent 55%),
+    radial-gradient(140% 90% at -10% 110%,#0c3a24 0%,transparent 50%),
+    linear-gradient(160deg,var(--bg1),var(--bg0)) fixed;
+  padding:calc(18px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+}
+.wrap{width:100%;max-width:440px;}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 16px;}
+.title{font-weight:900;font-size:20px;letter-spacing:.02em;color:#f3f6ec;}
+.title .dot{color:var(--lime);}
+.sub{font-size:11px;color:#9fb6a3;font-family:'DM Mono',monospace;letter-spacing:.04em;}
+.hs{position:relative;background:linear-gradient(150deg,#14271b,#0c1d14);border:1px solid #2c4634;border-radius:22px;padding:20px 22px 18px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.8);}
+.hs::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 85% 0%,rgba(191,225,77,.14),transparent 60%);pointer-events:none;}
+.hs-lab{font-size:11px;letter-spacing:.16em;color:#8fb892;font-weight:700;}
+.hs-main{display:flex;align-items:flex-end;gap:8px;margin-top:6px;}
+.hs-val{font-family:'Sora',sans-serif;font-weight:800;font-size:56px;line-height:.9;color:#f4f7ec;font-variant-numeric:tabular-nums;}
+.hs-unit{font-family:'DM Mono',monospace;font-size:15px;color:var(--lime);padding-bottom:8px;}
+.hs-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+.hs-mph{font-family:'DM Mono',monospace;font-size:12px;color:#9fb6a3;}
+.badge{font-family:'DM Mono',monospace;font-weight:500;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(191,225,77,.16);color:var(--lime);border:1px solid rgba(191,225,77,.35);}
+.slider{width:100%;margin-top:16px;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:#27402f;outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--lime);border:3px solid #0c1d14;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;}
+.srange{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:#7f9583;margin-top:4px;padding:0 2px;}
+.card{background:var(--card);border-radius:22px;padding:18px 16px;margin-top:16px;box-shadow:0 14px 36px -24px rgba(0,0,0,.7);}
+.card-lab{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.card-hint{font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.55;}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-family:'DM Mono',monospace;font-weight:500;font-size:14px;padding:8px 13px;border-radius:12px;cursor:pointer;min-height:42px;}
+.chip.on{background:var(--ink);color:var(--lime);border-color:var(--ink);}
+.inp-row{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.inp-lab{font-family:'DM Mono',monospace;font-size:13px;color:var(--ink);font-weight:500;flex:0 0 auto;}
+.step{width:46px;height:46px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:24px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto;}
+.step:active{background:var(--row-b);}
+.num{flex:1;min-width:0;text-align:center;font-family:'Sora',sans-serif;font-weight:800;font-size:30px;border:none;border-bottom:2.5px solid var(--ink);background:transparent;color:var(--ink);padding:4px 0;outline:none;font-variant-numeric:tabular-nums;}
+.num::placeholder{color:#b9c0ad;}
+.yd{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted);flex:0 0 auto;}
+.tbl{margin-top:16px;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px -24px rgba(0,0,0,.7);}
+.th{display:grid;grid-template-columns:1fr 86px 86px;background:var(--ink);color:#dfe9d2;font-size:10px;letter-spacing:.06em;font-weight:700;padding:9px 14px;}
+.th .r{text-align:right;}
+.tr{display:grid;grid-template-columns:1fr 86px 86px;align-items:center;padding:10px 14px;position:relative;}
+.tr:nth-child(odd){background:var(--row-a);}
+.tr:nth-child(even){background:var(--row-b);}
+.tr.cal{background:linear-gradient(90deg,rgba(215,71,47,.10),var(--row-a));}
+.tr.cal::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--flag);}
+.cl{display:flex;align-items:baseline;gap:8px;min-width:0;}
+.cl-club{font-family:'DM Mono',monospace;font-weight:500;font-size:17px;color:var(--ink);}
+.cl-mdl{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.d{text-align:right;font-variant-numeric:tabular-nums;}
+.d b{font-family:'Sora',sans-serif;font-weight:700;font-size:20px;color:var(--ink);}
+.d.carry b{color:var(--carry);}
+.d small{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);display:block;margin-top:1px;}
+.d small u{text-decoration:none;}
+.leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:10px;color:#9fb6a3;}
+.dotc,.dott{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;}
+.dotc{background:var(--carry);}.dott{background:var(--ink);}
+.foot{display:flex;gap:10px;margin-top:14px;}
+.lnk{flex:1;text-align:center;font-size:12px;color:#cfe0c4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:11px;border-radius:13px;cursor:pointer;font-weight:500;}
+.edit{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;display:none;}
+.elab{font-size:10px;color:var(--muted);padding:0 0 10px;line-height:1.6;}
+.ec{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px;background:#fff;}
+.ec-1{display:flex;gap:8px;margin-bottom:7px;}
+.ec-2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.ei{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:'DM Mono',monospace;font-size:13px;width:100%;background:#fff;color:var(--ink);}
+.ei.club{flex:0 0 64px;font-weight:500;}.ei.mdl{flex:1;}
+.ef{display:flex;flex-direction:column;gap:2px;}
+.ef span{font-size:9px;color:var(--muted);padding-left:2px;}
+.ereset{width:100%;text-align:center;font-size:12px;color:var(--flag);background:#fff;border:1px solid var(--line);padding:9px;border-radius:10px;margin-top:4px;cursor:pointer;}
+.note{font-size:10px;color:#8fb892;text-align:center;margin-top:18px;line-height:1.7;font-family:'DM Mono',monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div class="title">今日の飛距離<span class="dot">.</span></div><div class="sub">POWER-LAW MODEL</div></div>
+  <div class="hs">
+    <div class="hs-lab">推定ヘッドスピード（ドライバー基準）</div>
+    <div class="hs-main"><span class="hs-val" id="hsVal">38.0</span><span class="hs-unit">m/s</span></div>
+    <div class="hs-foot"><span class="hs-mph" id="mph">≈ 85.0 mph</span><span class="badge" id="badge">基準比 100%</span></div>
+    <input class="slider" id="slider" type="range" min="30" max="46" step="0.1" value="38" />
+    <div class="srange"><span>30</span><span>基準 38</span><span>46 m/s</span></div>
+  </div>
+  <div class="card">
+    <div class="card-lab">① 今ラウンドで打った1本を選ぶ</div>
+    <div class="card-hint">指数が1.0前後の中間番手（7I など）が逆算が安定します。</div>
+    <div class="chips" id="chips"></div>
+    <div class="card-lab" style="margin-top:6px">② GPSで測ったトータル（ラン込み）を入力</div>
+    <div class="card-hint">コースで分かるのは止まった地点までの総距離。ランを引いてキャリーに分解し、当日HSを逆算します。</div>
+    <div class="inp-row">
+      <span class="inp-lab" id="calLab">7I</span>
+      <button class="step" id="minus">−</button>
+      <input class="num" id="measured" type="number" inputmode="decimal" placeholder="140" />
+      <button class="step" id="plus">+</button>
+      <span class="yd">yd</span>
+    </div>
+  </div>
+  <div class="tbl"><div class="th"><span>番手</span><span class="r">キャリー</span><span class="r">トータル</span></div><div id="rows"></div></div>
+  <div class="leg"><i><span class="dotc"></span>キャリー＝落下点</i><i><span class="dott"></span>トータル＝止まる位置</i></div>
+  <div class="foot">
+    <button class="lnk" id="editBtn">⚙ クラブ・基準値・指数を編集</button>
+    <button class="lnk" id="resetBtn" style="display:none">↺ リセット</button>
+  </div>
+  <div class="edit" id="edit">
+    <div class="elab">モデル: キャリー = 基準キャリー ×(HS今日/HS基準)^指数。指数 = 速度に対する伸びやすさ（ドライバー約1.2 / ミドルアイアン約0.95 / ウェッジ約0.5）。自分の実数に直すほど精度が上がります。編集は端末に自動保存されます。</div>
+    <div id="editList"></div>
+    <button class="ereset" id="resetDefault">初期値に戻す</button>
+  </div>
+  <div class="note">キャリー = 基準 ×(HS比)^指数 ／ トータル = キャリー + ラン<br>基準HS(ドライバー): 38 m/s</div>
+</div>
+
+<script>
+const REF_HS = 38, KEY = 'golf_bag_v2';
+const DEFAULT_BAG = [
+  {club:"1W",model:"G430HL",carry:185,run:25,exp:1.20},
+  {club:"3W",model:"G400",carry:172,run:18,exp:1.15},
+  {club:"3UT",model:"G425",carry:163,run:12,exp:1.10},
+  {club:"4UT",model:"G430",carry:155,run:10,exp:1.07},
+  {club:"5UT",model:"G430HL",carry:146,run:9,exp:1.03},
+  {club:"6I",model:"G400",carry:143,run:7,exp:0.98},
+  {club:"7I",model:"G400",carry:134,run:6,exp:0.92},
+  {club:"8I",model:"G400",carry:125,run:5,exp:0.85},
+  {club:"9I",model:"G400",carry:116,run:4,exp:0.78},
+  {club:"W",model:"G400",carry:107,run:3,exp:0.68},
+  {club:"U",model:"G400",carry:97,run:3,exp:0.60},
+  {club:"S",model:"G400",carry:88,run:2,exp:0.50},
+];
+function loadBag(){ try{const s=localStorage.getItem(KEY); if(s){const a=JSON.parse(s); if(Array.isArray(a)&&a.length) return a;}}catch(e){} return JSON.parse(JSON.stringify(DEFAULT_BAG)); }
+function saveBag(){ try{localStorage.setItem(KEY,JSON.stringify(bag));}catch(e){} }
+
+let bag = loadBag();
+let calIdx = 6;
+let measured = "";
+
+const $ = id => document.getElementById(id);
+const elHsVal=$("hsVal"),elMph=$("mph"),elBadge=$("badge"),elSlider=$("slider"),
+  elChips=$("chips"),elCalLab=$("calLab"),elMeasured=$("measured"),elRows=$("rows"),
+  elEdit=$("edit"),elEditList=$("editList"),elResetBtn=$("resetBtn");
+
+function calClub(){ return bag[calIdx]; }
+function getR(){
+  const t=parseFloat(measured); if(!t) return 1;
+  const c=calClub(); const carryMeas=t-c.run;
+  if(carryMeas<=0||!c.carry||!c.exp) return 1;
+  let rr=Math.pow(carryMeas/c.carry, 1/c.exp);
+  return Math.min(1.4,Math.max(0.6,rr));
+}
+function calibrated(){ return measured!=="" && parseFloat(measured)>0; }
+function todayCarry(c,r){ return Math.round(c.carry*Math.pow(r,c.exp)); }
+function todayTotal(c,r){ return todayCarry(c,r)+Math.round(c.run); }
+
+function renderHS(){
+  const r=getR(), hs=REF_HS*r;
+  elHsVal.textContent=hs.toFixed(1);
+  elMph.textContent="≈ "+(hs*2.23694).toFixed(1)+" mph";
+  elBadge.textContent="基準比 "+Math.round(r*100)+"%";
+  elSlider.value=hs.toFixed(1);
+}
+function renderChips(){
+  elChips.innerHTML=bag.map((c,i)=>`<button class="chip${i===calIdx?' on':''}" data-i="${i}">${c.club}</button>`).join("");
+}
+function renderRows(){
+  const r=getR(), cal=calibrated();
+  elRows.innerHTML=bag.map((c,i)=>`
+    <div class="tr${i===calIdx&&cal?' cal':''}">
+      <div class="cl"><span class="cl-club">${c.club}</span><span class="cl-mdl">${c.model}</span></div>
+      <div class="d carry"><b>${todayCarry(c,r)}</b><small>基準 ${c.carry}</small></div>
+      <div class="d"><b>${todayTotal(c,r)}</b><small>ラン +${Math.round(c.run)}</small></div>
+    </div>`).join("");
+}
+function renderEditList(){
+  elEditList.innerHTML=bag.map((c,i)=>`
+    <div class="ec">
+      <div class="ec-1">
+        <input class="ei club" data-i="${i}" data-k="club" value="${c.club}">
+        <input class="ei mdl" data-i="${i}" data-k="model" value="${c.model}">
+      </div>
+      <div class="ec-2">
+        <label class="ef"><span>キャリー</span><input class="ei" type="number" data-i="${i}" data-k="carry" value="${c.carry}"></label>
+        <label class="ef"><span>ラン</span><input class="ei" type="number" data-i="${i}" data-k="run" value="${c.run}"></label>
+        <label class="ef"><span>指数 e</span><input class="ei" type="number" step="0.01" data-i="${i}" data-k="exp" value="${c.exp}"></label>
+      </div>
+    </div>`).join("");
+}
+function renderAll(){ renderHS(); renderChips(); renderRows(); elResetBtn.style.display=calibrated()?"":"none"; }
+
+// 入力（フォーカス保持のため要素は作り直さない）
+elMeasured.addEventListener("input",e=>{ measured=e.target.value; renderHS(); renderRows(); elResetBtn.style.display=calibrated()?"":"none"; });
+elSlider.addEventListener("input",e=>{
+  const rr=parseFloat(e.target.value)/REF_HS, c=calClub();
+  measured=String(Math.round(c.carry*Math.pow(rr,c.exp))+Math.round(c.run));
+  elMeasured.value=measured; renderHS(); renderRows(); elResetBtn.style.display="";
+});
+$("minus").addEventListener("click",()=>{ const cur=parseFloat(measured)||todayTotal(calClub(),getR()); measured=String(Math.max(0,cur-1)); elMeasured.value=measured; renderHS(); renderRows(); elResetBtn.style.display=""; });
+$("plus").addEventListener("click",()=>{ const cur=parseFloat(measured)||todayTotal(calClub(),getR()); measured=String(cur+1); elMeasured.value=measured; renderHS(); renderRows(); elResetBtn.style.display=""; });
+elChips.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  const i=+b.dataset.i;
+  if(calibrated()){ measured=String(todayTotal(bag[i],getR())); elMeasured.value=measured; }
+  calIdx=i; elCalLab.textContent=bag[i].club; elMeasured.placeholder=String(bag[i].carry+bag[i].run);
+  renderAll();
+});
+elResetBtn.addEventListener("click",()=>{ measured=""; elMeasured.value=""; renderAll(); });
+$("editBtn").addEventListener("click",e=>{
+  const open=elEdit.style.display!=="block";
+  elEdit.style.display=open?"block":"none";
+  e.target.textContent=open?"× 設定を閉じる":"⚙ クラブ・基準値・指数を編集";
+  if(open) renderEditList();
+});
+elEditList.addEventListener("input",e=>{
+  const t=e.target; if(!t.dataset.i) return;
+  const i=+t.dataset.i, k=t.dataset.k;
+  bag[i][k]=(k==="club"||k==="model")?t.value:(Number(t.value)||0);
+  saveBag(); renderHS(); renderRows();
+});
+$("resetDefault").addEventListener("click",()=>{
+  if(confirm("初期値に戻しますか？編集内容は消えます。")){ bag=JSON.parse(JSON.stringify(DEFAULT_BAG)); saveBag(); renderEditList(); elCalLab.textContent=calClub().club; elMeasured.placeholder=String(calClub().carry+calClub().run); renderAll(); }
+});
+
+elCalLab.textContent=calClub().club;
+elMeasured.placeholder=String(calClub().carry+calClub().run);
+renderAll();
+</script>
+</body>
+</html>
